@@ -18,6 +18,45 @@ const fields = {
 gtag('set', fields);
 gtag('js', new Date());
 gtag('config','G-25GRK2DDBZ',fields);
+// Each in-card link adds one hop. Native forwards preserve the existing hop.
+const raw = new URLSearchParams(location.search).get('gen');
+const depth = /^(?:0|[1-9]\d?)$/.test(raw) ? Number(raw) : 0;
+let finished = false;
+function emit(event, extra = {}) {
+  try {
+    gtag('event', event, {
+      send_to:'G-25GRK2DDBZ', ...fields,
+      card_version:'new_year_v2',
+      share_generation:'G' + depth, ...extra
+    });
+  } catch (_) { /* Analytics must never interrupt the card. */ }
+}
+window.cardStats = Object.freeze({
+  next: Math.min(99, depth + 1),
+  share: () => emit('whatsapp_share_click'),
+  compose: () => emit('whatsapp_compose'),
+  complete() {
+    if (!finished) { finished = true; emit('card_complete'); }
+  }
+});
+document.addEventListener('DOMContentLoaded', () => {
+  // Only labelled voice tracks qualify. Music and sound effects are excluded.
+  const started = new WeakSet();
+  document.addEventListener('loadstart', e => started.delete(e.target), true);
+  document.addEventListener('ended', e => started.delete(e.target), true);
+  document.addEventListener('playing', e => {
+    const track = e.target;
+    if (!track.matches?.('audio[data-voice-lang],audio#narration') ||
+        track.paused || track.muted || track.volume === 0 || started.has(track)) return;
+    const code = track.dataset.voiceLang || track.lang;
+    const language = /^en(?:-|$)/i.test(code) ? 'English' :
+      /^(?:yue|zh-HK)(?:-|$)/i.test(code) ? 'Cantonese' : null;
+    if (!language) return;
+    started.add(track);
+    emit('narration_play', {voice_language:language});
+  }, true);
+  emit('card_open');
+}, {once:true});
 })();
 </script>
 <script async referrerpolicy="no-referrer" src="https://www.googletagmanager.com/gtag/js?id=G-25GRK2DDBZ"></script>
@@ -183,7 +222,7 @@ function step(s){main.dataset.step=s;$('action').disabled=!['start','gift'].incl
 function later(fn,t){const key=seq;setTimeout(()=>{if(key===seq)fn()},t)}
 function animate(el,k,t){if(!reduce.matches)animations.push(el.animate(k,{duration:t,easing:'ease-in-out',fill:'forwards'}))}
 function clear(){quiet();seq++;animations.forEach(a=>a.cancel());animations=[];ctx.clearRect(0,0,canvas.width,canvas.height)}
-function end(jump=false){clear();step('end');if(jump){for(let id of ['bar','king'])animate($(id),[{transform:'none'},{transform:'translateY(-15%)'},{transform:'none'}],620)
+function end(jump=false){clear();step('end');if(jump){window.cardStats.complete();for(let id of ['bar','king'])animate($(id),[{transform:'none'},{transform:'translateY(-15%)'},{transform:'none'}],620)
 document.querySelectorAll('i').forEach((el,i)=>later(()=>animate(el,[{opacity:0,transform:'translateY(25px)'},{opacity:1,transform:'none'}],420),i*75))
 burst();tone(1046)}$('create').focus({preventScroll:true})}
 $('skip').onclick=()=>end()
@@ -214,11 +253,11 @@ function edit(){form.hidden=false;$('preview').hidden=true;$('error').textConten
 $('create').onclick=()=>{dialog.showModal();edit()}
 $('cancel').onclick=()=>dialog.close();$('edit').onclick=edit
 form.onsubmit=e=>{e.preventDefault();let s=$('sender').value.trim();if(!valid(s)){$('error').textContent=d[22];return}
-let url=new URL("https://plau2developer-coder.github.io/new-year-2027-ecard-v2/");url.searchParams.set('name',s);url.searchParams.set('lang',linkLang());link=url.href
+let url=new URL("https://plau2developer-coder.github.io/new-year-2027-ecard-v2/");url.searchParams.set('name',s);url.searchParams.set('lang',linkLang());url.searchParams.set('gen',window.cardStats.next);link=url.href
 document.querySelectorAll('#sample strong,#sample b,#mini').forEach(el=>el.textContent=s)
 form.hidden=true;$('preview').hidden=false;$('manual').hidden=true;$('share').hidden=false;$('copy').textContent=d[18];$('copy').focus()}
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(link);$('copy').textContent=d[23]}catch{$('manual').hidden=false;$('manual').value=link;$('manual').select()}}
-$('share').onclick=()=>{if(link)window.open('https://wa.me/?text='+encodeURIComponent(link),'_blank','noopener,noreferrer')}
+$('share').onclick=()=>{if(!link)return;window.cardStats.share();window.open('https://wa.me/?text='+encodeURIComponent(link),'_blank','noopener,noreferrer')}
 fit()
 for(let src of ['assets/harbour.webp','assets/codebar.png','assets/codeking.png']){let img=new Image();img.onerror=()=>end();img.src=src}
 </script>
