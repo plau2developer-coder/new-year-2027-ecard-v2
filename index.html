@@ -139,7 +139,7 @@ section,[data-step=end] section{top:max(65px,calc(env(safe-area-inset-top) + 53p
 @media(max-height:720px){[data-step=end] #stage{width:min(80vw,46vh)}#wish p{font-size:15px}#wish h2{font-size:21px}#sign{font-size:14px}}
 #wish p{white-space:pre-line}
 </style>
-<style>.hub-link{display:inline-flex;align-items:center;justify-content:center;min-height:40px;font:bold 14px system-ui;color:#fff2be;background:#170f32dc;border:1px solid #ffda8a88;border-radius:30px;text-decoration:none;padding:4px 13px;white-space:nowrap}.hub-link:focus-visible{outline:3px solid white}</style><style>.more{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:6px}footer #replay{margin:0}#create,#preview #share{background:#076644;border:1px solid #71f5ae;color:white;text-shadow:none;box-shadow:0 3px 0 #043e26;min-height:45px}#intro .kicker{overflow-wrap:anywhere}dialog{max-height:92dvh;overflow:auto}</style></head>
+<style>.more{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:6px}footer #replay{margin:0}#create,#preview #share{background:#076644;border:1px solid #71f5ae;color:white;text-shadow:none;box-shadow:0 3px 0 #043e26;min-height:45px}#intro .kicker{overflow-wrap:anywhere}dialog{max-height:92dvh;overflow:auto}</style><meta name="referrer" content="no-referrer"></head>
 <body>
 <main data-step="start">
 <div id="sky"></div><div id="lights"></div><canvas></canvas>
@@ -158,7 +158,7 @@ section,[data-step=end] section{top:max(65px,calc(env(safe-area-inset-top) + 53p
 <button id="action"><div id="star"><svg viewBox="0 0 120 116"><defs><linearGradient id="shine" x2="0.3" y2="1"><stop stop-color="#ffffee"/><stop offset=".45" stop-color="#fff17a"/><stop offset="1" stop-color="#ffad15"/></linearGradient></defs><path fill="url(#shine)" stroke="#fff2a7" stroke-width="3" d="M53 10Q60 -3 67 10L81 36 110 41Q123 44 113 55L92 76 96 104Q97 117 84 110L60 97 34 110Q21 116 24 101L28 76 7 55Q-3 44 11 41L39 36Z"/><path fill="#fff" opacity=".55" d="M60 10L57 54 13 47 42 41Z"/><path fill="#ed841b" opacity=".35" d="M60 60L90 75 94 105Z M60 60L60 94 29 105Z"/></svg></div>
 <div id="gift"><div id="lid"><em></em><em></em></div><span class="name"></span></div>
 <span id="prompt">撳吓粒星星！</span></button></div>
-<footer><button id="create">加上你個名，將祝福傳出去！</button><div class="more"><a class="hub-link" href="https://plau2developer-coder.github.io/new-year-2027-ecard/cards/" referrerpolicy="no-referrer">睇另外兩張賀卡 →</a><button id="replay">↻　再睇一次</button></div></footer>
+<footer><button id="create">加上你個名，將祝福傳出去！</button><div class="more"><button id="replay">↻　再睇一次</button></div></footer>
 </main>
 <dialog><form><h2>製作你嘅賀卡</h2><label for="sender">輸入你個名</label><input id="sender" autocomplete="off" placeholder="例如 Philip" required><div id="error" role="alert"></div><button class="primary">預覽賀卡</button></form>
 <div id="preview" hidden><h2>預覽賀卡</h2><div id="sample"><strong></strong>為你準備咗一份新年驚喜！<div id="mini"></div>新年快樂！<br>送上祝福，<b></b></div><button id="share" class="primary">分享賀卡</button><button id="copy">複製連結</button><input id="manual" readonly hidden aria-label="賀卡連結"><button id="edit">修改名字</button></div>
@@ -188,7 +188,7 @@ function localize(){
  const q=s=>document.querySelector(s)
  $('sound').setAttribute('aria-label',d[1]);$('manual').setAttribute('aria-label',d[19]);$('sender').placeholder=d[15]
  for(const [sel,i] of Object.entries({'#skip':2,'#intro b':3,'#wish h2':8,'#wish p':9,'#create':11,'form h2':13,label:14,'form button':16,'#preview h2':16,'#share':17,'#copy':18,'#edit':20,'#cancel':21}))q(sel).textContent=d[i]
- $('create').textContent=lang==='en'?'Personalise & share →':lang==='zh-CN'?'加上名字，分享贺卡 →':'加名送畀朋友 →'
+ $('create').textContent=lang==='en'?'Choose a card to send →':lang==='zh-CN'?'选贺卡送朋友 →':'揀卡送畀朋友 →'
  const recipient=(params.get('to')||params.get('recipient')||'').trim().slice(0,24)
  $('intro').querySelector('.kicker').textContent=recipient?(lang==='en'?'To ':'致 ')+recipient:'✦　 HONG KONG　·　2027　 ✦'
  $('sign').firstChild.nodeValue=d[10];$('replay').textContent='↻  '+d[12]
@@ -253,7 +253,7 @@ if(!seen.has(i)){seen.add(i);pop(x/w,i)}
 ctx.fillStyle=colors[i%4]
 for(let j=0;j<86;j++){let a=j*2.4,l=r*(.43+.56*(j%7)/6);ctx.globalAlpha=(1-u)*(.75+.25*Math.cos(j+u*15));ctx.beginPath();ctx.arc(x+Math.cos(a)*l,y+Math.sin(a)*l+u*u*80,1.7-u,0,7);ctx.fill()}}ctx.globalAlpha=1})}
 function edit(){form.hidden=false;$('preview').hidden=true;$('error').textContent='';$('sender').focus()}
-$('create').onclick=()=>{dialog.showModal();edit()}
+$('create').onclick=()=>chooseGreeting()
 $('cancel').onclick=()=>dialog.close();$('edit').onclick=edit
 form.onsubmit=e=>{e.preventDefault();let s=$('sender').value.trim();if(!valid(s)){$('error').textContent=d[22];return}
 let url=new URL("https://plau2developer-coder.github.io/new-year-2027-ecard-v2/");url.searchParams.set('name',s);url.searchParams.set('lang',linkLang());url.searchParams.set('gen',window.cardStats.next);link=url.href
@@ -265,6 +265,13 @@ fit()
 for(let src of ['assets/harbour.webp','assets/codebar.png','assets/codeking.png']){let img=new Image();img.onerror=()=>end();img.src=src}
 </script>
 <script>
-(()=>{const gen=new URLSearchParams(location.search).get('gen');for(const a of document.querySelectorAll('.hub-link')){if(/^[1-9]\d?$/.test(gen))a.search='?gen='+gen;function label(){a.textContent=document.documentElement.lang.startsWith('en')?'More cards →':document.documentElement.lang==='zh-CN'?'更多贺卡 →':'睇另外兩張賀卡 →'}label();new MutationObserver(label).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})}})()
+function chooseGreeting(){
+  const hub=new URL('https://plau2developer-coder.github.io/new-year-2027-ecard/cards/');
+  const gen=new URLSearchParams(location.search).get('gen');
+  if(/^[1-9]\d?$/.test(gen)) hub.searchParams.set('gen',gen);
+  const language=document.documentElement.lang;
+  if(language==='en'||language==='zh-CN')hub.searchParams.set('lang',language);
+  location.assign(hub.href);
+}
 </script></body>
 </html>
